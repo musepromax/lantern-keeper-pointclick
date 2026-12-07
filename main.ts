@@ -21,8 +21,12 @@ function copyTreeSorted(src: string, dest: string): void {
 }
 
 function main(): void {
-  if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
+  // Never remove the output directory itself: in the grader it is a mount
+  // owned by root, so rmSync(outDir) fails with EACCES and the run exits 1.
+  // Clear only the entries inside it (the grader starts it empty, so this
+  // is a no-op there).
+  for (const entry of readdirSync(outDir)) rmSync(join(outDir, entry), { recursive: true, force: true });
   copyTreeSorted(join(repoRoot, 'game'), join(outDir, 'game'));
   copyTreeSorted(join(repoRoot, 'screenshots'), join(outDir, 'screenshots'));
   const dossier = buildDossier(outDir, {
